@@ -525,10 +525,7 @@ public class DotNetRuntimeSDK : ModuleRules
         if (bUseMono && Target.ProjectFile != null)
         {
             managedPlatformDir = Target.Platform.ToString();
-            // IOS uses the same UnrealTargetPlatform for device and simulator;
-            // distinguish via architecture so simulator builds pick up IOSSimulator/.
-            if (Target.Platform == UnrealTargetPlatform.IOS && Target.Architecture == UnrealArch.IOSSimulator)
-                managedPlatformDir = "IOSSimulator";
+            // Managed content uses IOS for both device and simulator; only SDK payloads differ by architecture.
         }
         else if (!bUseMono
                  && (Target.Platform == UnrealTargetPlatform.Android || Target.Platform == UnrealTargetPlatform.IOS))
