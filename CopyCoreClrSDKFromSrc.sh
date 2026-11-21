@@ -229,6 +229,15 @@ for LIB in System.Native \
 done
 
 # ── 3. BCL managed assemblies → runtime/ ─────────────────────────────────────
+if [[ "$PLATFORM" == "android" ]]; then
+    CRYPTO_JAR="$RUNTIME_PACK_NATIVE/libSystem.Security.Cryptography.Native.Android.jar"
+    if [[ ! -f "$CRYPTO_JAR" ]]; then
+        echo "Error: Android crypto JNI helpers are missing: $CRYPTO_JAR" >&2
+        exit 1
+    fi
+    cp "$CRYPTO_JAR" "$DEST/runtime/"
+fi
+
 # cp -Rf the whole directory: .dll + .pdb + .json together, no manual file list.
 echo ""
 echo "--- BCL managed assemblies ---"

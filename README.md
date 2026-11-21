@@ -18,6 +18,15 @@ The plugin mounts this repo as `Source/ThirdParty/DotNetRuntimeSDK/` (submodule)
 `DotNetRuntime` / `DotNetRuntimeEditor`) and selects include paths, libraries and
 staging accordingly. Payloads are git-ignored.
 
+Android crypto has two required parts from the same runtime build:
+`libSystem.Security.Cryptography.Native.Android.so` and its helper `.jar`.
+The APL stages the JAR as a Java dependency, keeps its JNI classes when shrinking,
+and loads the native library with `System.loadLibrary` before managed startup so
+the JVM invokes `JNI_OnLoad`. P/Invoke's native loader alone does not initialize
+the crypto PAL's JavaVM state; a first SHA/TLS call can then crash natively.
+Mono stores the JAR in its `runtime/` payload. CoreCLR's copy script now does the
+same; older CoreCLR payloads must be refreshed before Android builds.
+
 ## Production
 
 - CI: `.github/workflows/build-all.yml` - 10 concurrent legs (mono 7 + coreclr 3),

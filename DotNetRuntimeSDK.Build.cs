@@ -248,6 +248,16 @@ public class DotNetRuntimeSDK : ModuleRules
         }
     }
 
+    private void RequireAndroidCryptoHelpers(string RuntimeDirectory)
+    {
+        string Jar = Path.Combine(RuntimeDirectory, "libSystem.Security.Cryptography.Native.Android.jar");
+        if (!File.Exists(Jar))
+        {
+            throw new BuildException("Android crypto JNI helpers are missing: {0}. Refresh this backend's DotNetRuntimeSDK payload; the crypto .so and helper JAR must come from the same runtime build.", Jar);
+        }
+        ExternalDependencies.Add(Jar);
+    }
+
     private void ConfigureMonoAndroid(ReadOnlyTargetRules Target)
     {
         PublicDefinitions.Add("UNREALSHARP_MONO=1");
@@ -256,6 +266,8 @@ public class DotNetRuntimeSDK : ModuleRules
         string monoPlatformDir = ResolveMonoPlatformDir(MonoRoot, "Android", Target.Architecture);
         string monoLib = Path.Combine(monoPlatformDir, "lib");
         string monoRuntime = Path.Combine(monoPlatformDir, "runtime");
+
+        RequireAndroidCryptoHelpers(monoRuntime);
 
         PublicIncludePaths.Add(ResolveMonoIncludeDir(monoPlatformDir));
 
@@ -462,6 +474,7 @@ public class DotNetRuntimeSDK : ModuleRules
         if (Target.Platform == UnrealTargetPlatform.Android)
         {
             string nativeLibDir = Path.Combine(sdkRoot, "CoreCLR", "Android", "arm64", "lib");
+            RequireAndroidCryptoHelpers(bclRuntimeDir);
 
             string coreclrLibPath = Path.Combine(nativeLibDir, "libcoreclr.so");
             if (File.Exists(coreclrLibPath))

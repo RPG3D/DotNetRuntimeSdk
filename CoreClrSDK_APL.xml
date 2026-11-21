@@ -27,6 +27,8 @@
     <if condition="bArm64">
       <true>
         <!-- CoreCLR runtime + JIT -->
+        <copyFile src="$S(PluginDir)/CoreCLR/Android/arm64/runtime/libSystem.Security.Cryptography.Native.Android.jar"
+                  dst="$S(BuildDir)/libs/libSystem.Security.Cryptography.Native.Android.jar" />
         <copyDir src="$S(PluginDir)/CoreCLR/Android/arm64/lib/"
                   dst="$S(BuildDir)/libs/arm64-v8a/" />
 
@@ -39,9 +41,17 @@
   <soLoadLibrary>
     <if condition="bArm64">
       <true>
+        <!-- Initialize the crypto PAL's JavaVM/classes before managed code runs. -->
+        <loadLibrary name="System.Security.Cryptography.Native.Android" failmsg=".NET Android cryptography library failed to initialize!"/>
         <loadLibrary name="coreclr" failmsg="CoreCLR runtime library (libcoreclr.so) not found!"/>
       </true>
     </if>
   </soLoadLibrary>
+
+  <proguardAdditions>
+    <insert>
+      -keep class net.dot.android.crypto.** { *; }
+    </insert>
+  </proguardAdditions>
 
 </root>
