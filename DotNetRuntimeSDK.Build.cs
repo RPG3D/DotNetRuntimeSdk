@@ -50,8 +50,8 @@ using UnrealBuildTool;
 // Runtime-backend selection as a layered override chain, mirroring UE's ini hierarchy
 // philosophy (general → specific, later layers win):
 //   layer 0 (base):    platform default — editor targets: CoreCLR (upstream editor);
-//                      game targets: Android/iOS → Mono (no CoreCLR mobile host on this
-//                      branch), Win64/Mac/Linux → CoreCLR (upstream hostfxr mechanism)
+//                      game targets: Android/iOS → Mono (CoreCLR selectable via
+//                      DotNetRuntime), Win64/Mac/Linux → CoreCLR (upstream hostfxr mechanism)
 //   layer 1:           [UnrealSharp] DotNetRuntime=Mono|CoreCLR — global intent; the ini
 //                      hierarchy is read with Target.Platform, so AndroidEngine.ini etc.
 //                      refine it per platform
